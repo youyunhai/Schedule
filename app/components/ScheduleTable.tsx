@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useImperativeHandle, forwardRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet,
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform,KeyboardAvoidingView,
          Modal, TextInput, Button, ColorValue, SafeAreaView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -157,39 +157,52 @@ const ScheduleTable = forwardRef<ScheduleTableRef, { storageKey: string }>(
             </View>
           </ScrollView>
 
-          {/* 🎯 批量栏 */}
-     {multiMode && selectedIds.size > 0 && (
-       <View style={styles.batchBarModal}>   {/* ← 用新样式 */}
-         <Text style={styles.modalTitle}>批量编辑</Text>
 
-         <TextInput
-           style={styles.input}
-           placeholder="统一文字"
-           value={batchText}
-           onChangeText={setBatchText}
-         />
-
-         <View style={styles.colorRow}>
-           {['#333', '#e91e63', '#3f51b5', '#4caf50', '#ff9800'].map((c) => (
-             <TouchableOpacity
-               key={c}
-               style={[
-                 styles.colorBtn,
-                 { backgroundColor: c },
-                 batchColor === c && styles.colorBtnActive,
-               ]}
-               onPress={() => setBatchColor(c)}
-             />
-           ))}
-         </View>
-
-         <View style={styles.modalActions}>
-           <Button title="应用" onPress={applyBatch} />
-           <Button title="取消" onPress={() => { setMultiMode(false); setSelectedIds(new Set()); }} />
-         </View>
-       </View>
-     )}
         </View>
+
+       {multiMode && selectedIds.size > 0 && (
+         <KeyboardAvoidingView
+           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+           style={styles.batchBarAvoid}
+         >
+           <View style={styles.batchBarModal}>
+             <Text style={styles.modalTitle}>批量编辑</Text>
+
+             <TextInput
+               style={styles.input}
+               placeholder="统一文字"
+               value={batchText}
+               onChangeText={setBatchText}
+             />
+
+             <View style={styles.colorRow}>
+               {['#333', '#e91e63', '#3f51b5', '#4caf50', '#ff9800'].map((c) => (
+                 <TouchableOpacity
+                   key={c}
+                   style={[
+                     styles.colorBtn,
+                     { backgroundColor: c },
+                     batchColor === c && styles.colorBtnActive,
+                   ]}
+                   onPress={() => setBatchColor(c)}
+                 />
+               ))}
+             </View>
+
+             <View style={styles.modalActions}>
+               <Button title="应用" onPress={applyBatch} />
+               <Button
+                 title="取消"
+                 onPress={() => {
+                   setMultiMode(false);
+                   setSelectedIds(new Set());
+                 }}
+               />
+             </View>
+           </View>
+         </KeyboardAvoidingView>
+       )}
+
 
         {/* 单格编辑弹窗（原逻辑未动） */}
         {modal.visible && modal.cell && (
@@ -216,7 +229,7 @@ const ScheduleTable = forwardRef<ScheduleTableRef, { storageKey: string }>(
                   <Button title="取消" onPress={closeEditor} />
                 </View>
               </View>
-            </View>
+             </View>
           </Modal>
         )}
       </SafeAreaView>
@@ -300,19 +313,22 @@ const styles = StyleSheet.create({
   modalTitle: { fontSize: 18, marginBottom: 10 },
   input: { borderWidth: 1, borderColor: '#888', borderRadius: 4, padding: 8, marginBottom: 10 },
   modalActions: { flexDirection: 'row', justifyContent: 'space-evenly', marginTop: 10 },
-/* 底部批量栏 → 照抄 modalCard 样式 */
-batchBarModal: {
-  position: 'absolute',
-  bottom: 300,
-  width: '80%',
-  left: 60,
-  right: 0,
-  backgroundColor: '#fff',
-  borderRadius: 8,
-  padding: 20,
-  elevation: 10,
-  shadowColor: '#000',
-  shadowOpacity: 0.25,
-  shadowRadius: 4,
-},
+  batchBarAvoid: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent', // ← 关键：不挡触摸
+  },
+
+  batchBarModal: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    padding: 16,
+    margin: 16,
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  }
 });
